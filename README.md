@@ -1,6 +1,6 @@
 # <img src="glof_webtool/web/icon.svg" width="30" alt=""> GLOF webtool
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25579260.svg)](https://doi.org/10.5281/zenodo.25579260)
+[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25579260-0b5cad)](https://doi.org/10.5281/zenodo.25579260)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-0b5cad)](#install)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-0b5cad)](LICENSE)
 
