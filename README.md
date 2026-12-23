@@ -1,5 +1,6 @@
 # <img src="glof_webtool/web/icon.svg" width="30" alt=""> GLOF webtool
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25579260.svg)](https://doi.org/10.5281/zenodo.25579260)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-0b5cad)](#install)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-0b5cad)](LICENSE)
 
@@ -198,8 +199,14 @@ All versions are listed in the [changelog](CHANGELOG.md).
 
 ## Cite
 
-If the tool helps your research, please cite it. **Cite this repository** on the right side of this page
-gives the reference as text and as BibTeX.
+If the tool helps your research, please cite it:
+
+> Vacek, F. (2026). *GLOF webtool* (version 1.0.0) [Computer software]. Zenodo.
+> https://doi.org/10.5281/zenodo.25579261
+
+This DOI stands for version 1.0.0. The DOI
+[10.5281/zenodo.25579260](https://doi.org/10.5281/zenodo.25579260) always leads to the newest version.
+**Cite this repository** on the right side of this page gives the reference as BibTeX.
 
 ## Licence and credits
 
