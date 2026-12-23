@@ -1,6 +1,5 @@
 # <img src="glof_webtool/web/icon.svg" width="30" alt=""> GLOF webtool
 
-[![Tests](https://github.com/vacekfl/glof-webtool/actions/workflows/tests.yml/badge.svg)](https://github.com/vacekfl/glof-webtool/actions/workflows/tests.yml)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-0b5cad)](#install)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-0b5cad)](LICENSE)
 
@@ -27,6 +26,9 @@ Blue: outline before the drainage. Orange: open water left after it.*
 You need Python 3.10 or newer. Download the tool with **Code → Download ZIP** at the top of this page and
 unpack it, or run `git clone https://github.com/vacekfl/glof-webtool.git`. Then open a terminal in the
 folder.
+
+The tool has been tested on Windows. It should also work on macOS and Linux, but this has not been tested
+yet. Please [report a problem](https://github.com/vacekfl/glof-webtool/issues) if you find one.
 
 With conda (recommended; on Windows, use the *Anaconda Prompt*):
 
