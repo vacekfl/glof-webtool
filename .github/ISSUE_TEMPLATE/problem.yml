@@ -1,0 +1,25 @@
+name: Problem
+description: Something does not work as described
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and which message did you see? A screenshot helps.
+    validations:
+      required: true
+  - type: textarea
+    id: terminal
+    attributes:
+      label: Text in the terminal
+      description: Please remove your project ID and other personal details.
+      render: text
+  - type: input
+    id: system
+    attributes:
+      label: Computer and version
+      description: The terminal shows the version of the tool when it starts.
+      placeholder: Windows 11, Python 3.12, Firefox, GLOF webtool 1.0.0
+    validations:
+      required: true

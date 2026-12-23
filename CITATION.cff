@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: If you use this software, please cite it as below.
+type: software
+title: GLOF webtool
+abstract: >-
+  A local web tool to step through satellite images of glacial lakes from Google Earth
+  Engine, date drainages (glacial lake outburst floods) and map the lake outlines before
+  and after them.
+authors:
+  - family-names: Vacek
+    given-names: Florian
+    affiliation: "Department of Physical Geography, Utrecht University, Utrecht, The Netherlands"
+    orcid: "https://orcid.org/0000-0003-0826-9613"
+version: 1.0.0
+license: MIT
+repository-code: https://github.com/vacekfl/glof-webtool
+keywords:
+  - glacial lake outburst flood
+  - GLOF
+  - glacial lakes
+  - remote sensing
+  - Google Earth Engine
+  - Sentinel-2
+  - Landsat

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GLOF webtool</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.17.0/dist/leaflet-geoman.css"
+      integrity="sha256-E+GqFs84U0+/91RbdLZMPoTKFxgg2ILDCMabdohKS+I=" crossorigin="">
+<link rel="stylesheet" href="style.css">
+<script src="js/theme.js"></script>
+</head>
+<body>
+
+<header id="top">
+  <button id="panelButton" class="quiet" title="Show or hide the panel" aria-label="Show or hide the panel">☰</button>
+  <h1>GLOF webtool</h1>
+  <div id="siteBar">
+    <button id="previousLake" class="step" title="Previous lake (Shift + ←)" aria-label="Previous lake">‹</button>
+    <span id="siteTitle">No location chosen</span>
+    <button id="nextLake" class="step" title="Next lake (Shift + →)" aria-label="Next lake">›</button>
+  </div>
+  <button id="accountButton" class="quiet"><span id="accountDot" class="dot"></span><span id="accountText">Connecting…</span></button>
+  <button id="themeButton" class="quiet" title="Light or dark" aria-label="Light or dark">◐</button>
+  <button id="helpButton" class="quiet" title="Keyboard shortcuts (?)">Shortcuts</button>
+</header>
+
+<main>
+  <aside id="panel">
+    <div id="sections">
+
+      <details class="section" id="pointSection" open data-keep>
+        <summary><b>1</b>Point <button class="info" popovertarget="pointInfo" aria-label="About points">i</button></summary>
+        <div class="row">
+          <label>Latitude<input id="lat" type="number" step="any" min="-90" max="90" placeholder="61.4980"></label>
+          <label>Longitude<input id="lon" type="number" step="any" min="-180" max="180" placeholder="-45.4080"></label>
+        </div>
+        <div class="row">
+          <label>Radius (km)<input id="radius" type="number" step="0.5" min="0.5" max="50" value="2" data-keep></label>
+          <label>Name (optional)<input id="pointName" type="text" maxlength="60"></label>
+        </div>
+        <div class="row">
+          <button id="pickButton">Pick on map</button>
+          <button id="usePoint">Use coordinates</button>
+        </div>
+        <label id="earlierPoints" hidden>Points with saved outlines<select id="pointList"></select></label>
+      </details>
+
+      <details class="section" id="lakeSection" open data-keep>
+        <summary><b>2</b>Lake outlines <button class="info" popovertarget="lakeInfo" aria-label="About lake outlines">i</button></summary>
+        <input id="lakeFile" type="file" accept=".gpkg,.geojson,.json" hidden>
+        <button id="openLakes">Open GeoPackage…</button>
+        <div id="lakeTools" hidden>
+          <div class="file"><span id="lakeFileName"></span>
+            <button id="closeLakes" class="icon" title="Close this file" aria-label="Close this file">×</button></div>
+          <details id="columns">
+            <summary></summary>
+            <label id="layerRow">Layer<select id="layer"></select></label>
+            <label>Lake ID<select id="idColumn"></select></label>
+            <label>Name<select id="nameColumn"></select></label>
+            <label>Region<select id="regionColumn"></select></label>
+          </details>
+          <div class="row">
+            <select id="region" aria-label="Region"></select>
+            <input id="search" type="search" placeholder="Search ID or name" aria-label="Search lakes">
+          </div>
+          <div id="lakes" role="listbox" aria-label="Lakes" tabindex="-1"></div>
+          <p id="lakeCount" class="hint"></p>
+        </div>
+      </details>
+
+      <details class="section" id="satelliteSection" open data-keep>
+        <summary><b>3</b>Satellites <button class="info" popovertarget="satelliteInfo" aria-label="About the satellites">i</button></summary>
+        <div id="satellites">
+          <label class="check"><input type="checkbox" value="S2" checked data-keep><i class="key S2"></i>Sentinel-2<small>10 m, since 2015</small></label>
+          <label class="check"><input type="checkbox" value="L8 L9" checked data-keep><i class="key L8"></i>Landsat 8 and 9<small>30 m, since 2013</small></label>
+          <label class="check"><input type="checkbox" value="S1" data-keep><i class="key S1"></i>Sentinel-1 radar<small>10 m, since 2014</small></label>
+          <label class="check"><input type="checkbox" value="L4 L5 L7" data-keep><i class="key L8"></i>Landsat 4, 5 and 7<small>30 m, 1982–2024</small></label>
+          <label class="check"><input type="checkbox" value="MSS" data-keep><i class="key L8"></i>Landsat 1–5 MSS<small>60 m, 1972–2012</small></label>
+          <label class="check"><input type="checkbox" value="AST" data-keep><i class="key AST"></i>ASTER<small>15 m, 2000–2025</small></label>
+        </div>
+      </details>
+
+      <details class="section" id="filterSection" open data-keep>
+        <summary><b>4</b>Filters <button class="info" popovertarget="filterInfo" aria-label="About the filters">i</button></summary>
+        <div class="row">
+          <label>From year<input id="fromYear" type="number" value="2014" data-keep></label>
+          <label>To year<input id="toYear" type="number"></label>
+        </div>
+        <div class="row">
+          <label>From month<select id="fromMonth" data-keep></select></label>
+          <label>To month<select id="toMonth" data-keep></select></label>
+        </div>
+        <label>Highest cloud cover (%)<input id="cloud" type="number" min="0" max="100" value="30" data-keep></label>
+        <label class="check" data-for="S1"><input id="s1Months" type="checkbox" checked data-keep>Use the months for Sentinel-1 too</label>
+        <label data-for="S1">Sentinel-1 mode<select id="s1Mode" data-keep>
+          <option value="">All</option><option value="IW">IW (10 m)</option><option value="EW">EW (40 m)</option></select></label>
+        <label class="check" data-for="L"><input id="tier2" type="checkbox" data-keep>Include Landsat Tier 2</label>
+      </details>
+    </div>
+
+    <footer>
+      <button id="load" class="primary">Load images</button>
+      <p id="loadHint" class="hint" role="status"></p>
+      <label class="check"><input id="autoLoad" type="checkbox" data-keep>Load when I choose another lake</label>
+    </footer>
+  </aside>
+
+  <div id="work">
+    <div id="mapArea">
+      <div id="map"></div>
+
+      <div id="tools" class="card">
+        <div class="bar">
+          <button id="draw" disabled>Draw <kbd>D</kbd></button>
+          <button id="extract" disabled>Extract water <kbd>E</kbd></button>
+          <button class="settings" popovertarget="waterSettings" title="Settings for the water extraction" aria-label="Settings for the water extraction">⚙</button>
+          <button id="fill" disabled>Fill holes <kbd>F</kbd></button>
+          <span class="line"></span>
+          <button class="settings" popovertarget="scaleSettings"><span id="scaleText">Scale: free</span></button>
+        </div>
+        <div id="outlineBar" class="bar" hidden>
+          <span id="outlineText"></span>
+          <span class="choice" role="radiogroup" aria-label="Label">
+            <label><input type="radio" name="label" value="pre-drainage" checked><span>Pre <kbd>1</kbd></span></label>
+            <label><input type="radio" name="label" value="post-drainage"><span>Post <kbd>2</kbd></span></label>
+          </span>
+          <input id="notes" type="text" placeholder="Notes" aria-label="Notes" maxlength="2000">
+          <button id="save" class="primary">Save <kbd>S</kbd></button>
+          <button id="discard">Discard</button>
+        </div>
+      </div>
+
+      <details id="saved" class="card" open>
+        <summary>Saved outlines <span id="savedCount"></span></summary>
+        <label class="check"><input id="showSaved" type="checkbox" data-keep>Show on map</label>
+        <label class="check"><input id="showBoundary" type="checkbox" checked data-keep>Show lake outline or circle</label>
+        <div id="savedList"></div>
+        <button id="exportButton" popovertarget="exportMenu">Export…</button>
+      </details>
+
+      <div id="messages" aria-live="polite"></div>
+      <p id="busy" class="card" hidden></p>
+    </div>
+
+    <div id="dock" hidden>
+      <div class="bar">
+        <button id="previous" class="step" title="Previous image (←)" aria-label="Previous image">‹</button>
+        <button id="next" class="step" title="Next image (→)" aria-label="Next image">›</button>
+        <span id="badge" class="badge"></span>
+        <strong id="imageDate"></strong>
+        <span id="imageText" class="hint"></span>
+        <span class="space"></span>
+        <label class="inline">Step through<select id="stepThrough"></select></label>
+        <label class="inline">Go to date<input id="goTo" type="text" placeholder="2019-08-01"></label>
+      </div>
+      <canvas id="timeline" aria-label="Timeline of the images. Use the arrow keys to step."></canvas>
+    </div>
+  </div>
+</main>
+
+<!-- small explanations and settings that open next to their button -->
+<div id="pointInfo" class="note" popover>
+  <p>Use a point if you have no file with lake outlines.</p>
+  <p>Click <b>Pick on map</b> and then the centre of the lake, or type coordinates and click
+  <b>Use coordinates</b>. The tool finds all images that touch the circle. The circle should be a
+  little larger than the lake.</p>
+  <p>The name becomes the ID of your outlines. Without a name, the coordinates are used. Points for
+  which you saved outlines are listed here the next time.</p>
+</div>
+<div id="lakeInfo" class="note" popover>
+  <p>Optional. Open a GeoPackage (or GeoJSON) with lake polygons to choose lakes from a list or on
+  the map. Any coordinate system works.</p>
+  <p>The columns with the lake ID, name and region are recognised if they have common names, such as
+  <code>lake_id</code>, <code>comb_id</code>, <code>name</code> or <code>region</code>. You can change
+  them under <b>Columns</b>. Without an ID column, the lakes are numbered.</p>
+  <p>The file stays on your computer. Only the outline of the lake you look at is sent to Earth
+  Engine to find its images.</p>
+</div>
+<div id="satelliteInfo" class="note" popover>
+  <p><b>Sentinel-2</b> has the sharpest images. <b>Sentinel-1</b> is a radar and sees through clouds
+  and in the dark; water usually looks dark.</p>
+  <p>Water can be extracted automatically from Sentinel-2 and Landsat 4–9. Draw outlines by hand on
+  Sentinel-1, ASTER and Landsat MSS.</p>
+  <p>Landsat 7 images have stripes without data after May 2003.</p>
+  <p>Each additional satellite makes the search a little slower.</p>
+</div>
+<div id="filterInfo" class="note" popover>
+  <p>Months can also run over the turn of the year, for example November to February.</p>
+  <p>Cloud cover is given for the whole image, not for your lake. A lake can be visible in an image
+  with many clouds.</p>
+  <p><b>Landsat Tier 2</b> adds images whose position is less certain. They can be shifted by
+  hundreds of metres.</p>
+  <p>If several tiles of one overpass show your lake, they are listed as one image.</p>
+</div>
+<div id="waterSettings" class="note" popover>
+  <p><b>Extract water</b> marks all areas around the lake that fulfil both limits. Click a polygon to
+  use it, or draw your own outline on top.</p>
+  <div class="row">
+    <label>NDWI at least<input id="ndwi" type="number" step="0.05" min="-1" max="1" value="0.3" data-keep></label>
+    <label>Near infrared at most<input id="nir" type="number" step="0.05" min="0" max="1" value="0.15" data-keep></label>
+  </div>
+  <label class="check"><input id="showNdwi" type="checkbox">Show the NDWI on the map</label>
+  <button id="clearWater">Remove extracted polygons</button>
+</div>
+<div id="scaleSettings" class="note" popover>
+  <p>Draw all lakes at the same map scale, so that the outlines have the same level of detail. The
+  scale is set when you start to draw, or with <kbd>Z</kbd>.</p>
+  <label>Scale<select id="scale" data-keep>
+    <option value="0">Free</option><option value="5000">1:5 000</option><option value="10000">1:10 000</option>
+    <option value="25000">1:25 000</option><option value="50000">1:50 000</option><option value="100000">1:100 000</option></select></label>
+  <label>Screen diagonal in inches (optional)<input id="screenSize" type="number" min="5" max="100" step="0.1" data-keep></label>
+  <p id="scaleInfo" class="hint"></p>
+</div>
+<div id="exportMenu" class="note menu" popover>
+  <b>This location</b>
+  <button data-export="geojson" data-site>GeoJSON</button>
+  <button data-export="gpkg" data-site>GeoPackage</button>
+  <b>All locations</b>
+  <button data-export="geojson">GeoJSON</button>
+  <button data-export="gpkg">GeoPackage</button>
+</div>
+
+<dialog id="shortcuts">
+  <h2>Keyboard shortcuts</h2>
+  <dl></dl>
+  <form method="dialog"><button class="primary">Close</button></form>
+</dialog>
+
+<dialog id="account">
+  <h2>Connect to Google Earth Engine</h2>
+  <p>The images come from Google Earth Engine. You use your own (institutional) Google account and your own project.
+  Access is free for research and other non-commercial use.</p>
+  <p id="accountProblem" class="problem" hidden></p>
+  <h3>1. Sign in</h3>
+  <p><a id="signIn" class="button" href="/signin" target="_blank" rel="opener">Sign in with Google</a>
+     <button id="signOut" hidden>Sign out</button> <span id="signInState" class="hint"></span></p>
+  <h3>2. Project</h3>
+  <form id="projectForm">
+    <div class="row"><input id="project" type="text" placeholder="ee-yourname" aria-label="Project ID" autocomplete="off" spellcheck="false">
+    <button class="primary">Connect</button></div>
+  </form>
+  <details>
+    <summary>I do not have a project yet</summary>
+    <ol>
+      <li><a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">Create a Google Cloud project.</a> Note the project ID, which can differ from the name.</li>
+      <li><a href="https://console.cloud.google.com/earth-engine/welcome" target="_blank" rel="noopener">Register the project for Earth Engine</a> and choose non-commercial use if this applies to you.</li>
+      <li>Enter the project ID above.</li>
+    </ol>
+  </details>
+  <p class="hint">Your outlines are stored on this computer in <span id="dataFolder"></span></p>
+  <form method="dialog"><button id="closeAccount">Close</button></form>
+</dialog>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.17.0/dist/leaflet-geoman.min.js"
+        integrity="sha256-pX70+HFTovwMt6Er9D4aTigqATNq8Cz/bY8Zj3DH66g=" crossorigin=""></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
